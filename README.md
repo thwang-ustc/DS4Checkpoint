@@ -4,6 +4,14 @@
 
 本包（PyPI 名 `data-shapley`）实现论文 *Data Shapley in One Training Run* 中的局部估计：在单个权重快照 `w` 上，用梯度近似每条训练样本对验证点 loss 的贡献，再据此清洗或重采样数据。
 
+**仓库地址：** [https://github.com/thwang-ustc/DS4Checkpoint](https://github.com/thwang-ustc/DS4Checkpoint)
+
+**快速安装：**
+
+```bash
+pip install git+https://github.com/thwang-ustc/DS4Checkpoint.git
+```
+
 ---
 
 ## 目录
@@ -45,22 +53,93 @@ DS4Checkpoint/
 
 ## 安装
 
+**环境要求：** Python 3.10+，建议使用带 CUDA 的 GPU。
+
+### 能否通过 pip 安装？
+
+
+| 方式                    | 命令                                                                 | 说明                                                |
+| --------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
+| **从 GitHub 直接安装（推荐）** | `pip install git+https://github.com/thwang-ustc/DS4Checkpoint.git` | 无需手动 clone，pip 会自动拉取源码并安装                         |
+| **从本地源码安装**           | `pip install .` 或 `pip install -e .`                               | 先 `git clone` 仓库，再在项目根目录执行                        |
+| **从 PyPI 安装**         | `pip install data-shapley`                                         | 包名已定为 `data-shapley`，**当前尚未发布到 PyPI**；发布后可直接使用此命令 |
+
+
+安装完成后，可通过以下方式验证：
+
 ```bash
+python -c "import data_shapley; print(data_shapley.__file__)"
+data-shapley --help
+```
+
+### 方式一：pip 从 GitHub 安装（最简单）
+
+```bash
+pip install git+https://github.com/thwang-ustc/DS4Checkpoint.git
+```
+
+需要分数分布直方图时，安装可视化可选依赖：
+
+```bash
+pip install "data-shapley[viz] @ git+https://github.com/thwang-ustc/DS4Checkpoint.git"
+```
+
+指定分支或标签（可选）：
+
+```bash
+pip install git+https://github.com/thwang-ustc/DS4Checkpoint.git@main
+```
+
+### 方式二：克隆仓库后本地安装
+
+```bash
+git clone https://github.com/thwang-ustc/DS4Checkpoint.git
 cd DS4Checkpoint
 pip install -e .
 ```
 
-开发模式无需安装时，设置 `PYTHONPATH=src`：
+- `pip install -e .`：可编辑模式，改源码后无需重装，适合开发调试
+- `pip install .`：普通安装，将包复制到 site-packages
 
-```bash
-export PYTHONPATH="$(pwd)/src"
-```
-
-可选可视化依赖（分数直方图）：
+可选可视化依赖：
 
 ```bash
 pip install -e ".[viz]"
 ```
+
+### 方式三：不安装，仅设置 PYTHONPATH
+
+若只想临时运行、不写入环境：
+
+```bash
+git clone https://github.com/thwang-ustc/DS4Checkpoint.git
+cd DS4Checkpoint
+export PYTHONPATH="$(pwd)/src"
+python -m data_shapley --help
+```
+
+### 安装后如何使用
+
+安装成功后，包内模块名为 `data_shapley`，并注册命令行入口 `data-shapley`（与 `python -m data_shapley` 等价）。
+
+**命令行（完整流水线）：**
+
+```bash
+data-shapley \
+  --model_path /path/to/base_model \
+  --adapter_path /path/to/lora \
+  --data_path /path/to/train.json \
+  --data_copy_index_path output/train_indexed.json \
+  --data_output_path output/selected
+```
+
+**Python 中 import：**
+
+```python
+from data_shapley import RatingEvalConfig, run_rating_eval_pipeline
+```
+
+更多用法见下文 [用法概览](#用法概览) 与 [Python API 指南](#python-api-指南)。
 
 ---
 
@@ -119,6 +198,7 @@ pip install -e ".[viz]"
   }
 ]
 ```
+
 #### 编号字段 `source_index`（可选）
 
 - 流水线第一步会自动写入 `source_index`（从 0 递增）。
@@ -197,15 +277,14 @@ pip install -e ".[viz]"
 
 ## 用法概览
 
-本包提供 **四种** 使用方式，按场景选择：
+本包提供 **三种** 使用方式，按场景选择：
 
 
-| 方式              | 入口                                     | 适用场景                         |
-| --------------- | -------------------------------------- | ---------------------------- |
-| 完整流水线           | `python -m data_shapley`               | 编号 → 打分 → 筛选 → 导出，一步完成       |
-| 仅 checkpoint 评估 | `python -m data_shapley.core`          | 只需 Shapley 分数，自行后续处理         |
-| 仅按分数过滤          | `python -m data_shapley.data`          | 已有分数文件，快速筛出负贡献样本的 `messages` |
-| 训练内累积           | `python -m data_shapley.core.training` | 微调同时累积全程 Shapley（高级）         |
+| 方式              | 入口                            | 适用场景                         |
+| --------------- | ----------------------------- | ---------------------------- |
+| 完整流水线           | `python -m data_shapley`      | 编号 → 打分 → 筛选 → 导出，一步完成       |
+| 仅 checkpoint 评估 | `python -m data_shapley.core` | 只需 Shapley 分数，自行后续处理         |
+| 仅按分数过滤          | `python -m data_shapley.data` | 已有分数文件，快速筛出负贡献样本的 `messages` |
 
 
 对应 Shell 脚本见 `scripts/` 目录。
