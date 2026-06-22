@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-shapley"
+version = "0.1.0"
+description = "In-Run Data Shapley evaluation and data selection for LLM fine-tuning"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "peft",
+    "torch",
+    "tqdm",
+    "transformers",
+]
+
+[project.optional-dependencies]
+viz = ["matplotlib"]
+
+[project.scripts]
+data-shapley = "data_shapley.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
